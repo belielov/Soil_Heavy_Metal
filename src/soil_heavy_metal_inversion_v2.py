@@ -94,11 +94,11 @@ class SoilHeavyMetalInversion:
         print("=" * 60)
 
         # 提取浓度数据
-        concentration_col = 'Cr(mg/kg)'
+        concentration_col = 'Cd(mg/kg)'
         if concentration_col not in self.data.columns:
-            # 尝试找到包含Cr的列名
+            # 尝试找到包含Cd的列名
             for col in self.data.columns:
-                if 'Cr' in col or 'cr' in col:
+                if 'Cd' in col or 'cd' in col:
                     concentration_col = col
                     break
 
@@ -127,7 +127,7 @@ class SoilHeavyMetalInversion:
         self._check_balance(self.y)
 
         # 4. 保存处理后的浓度数据
-        self.data['Cr_processed'] = self.y
+        self.data['Cd_processed'] = self.y
 
     def _detect_outliers_boxplot(self, data):
         """
@@ -179,7 +179,7 @@ class SoilHeavyMetalInversion:
         plt.legend()
 
         plt.tight_layout()
-        plt.savefig('figures/v2_outlier_detection_Cr.png', dpi=300, bbox_inches='tight')
+        plt.savefig('figures/v2_outlier_detection_Cd.png', dpi=300, bbox_inches='tight')
         plt.show()
 
         # 询问用户是否要删除异常值
@@ -250,16 +250,16 @@ class SoilHeavyMetalInversion:
         """
         # 将浓度数据分箱
         n_bins = 5
-        bins = pd.qcut(data, q=n_bins, duplicates='drop')
-        bin_counts = bins.value_counts().sort_index()
+        bins = pd.qcut(data, q=n_bins, duplicates='drop')  # 将连续数据划分为等频区间
+        bin_counts = bins.value_counts().sort_index()  # 统计每个区间内的样本数量
 
         print(f"浓度数据分箱分布 ({n_bins}个区间):")
         for i, (bin_range, count) in enumerate(bin_counts.items()):
             print(f"区间{i + 1}: {bin_range} - {count}个样本 ({count / len(data) * 100:.1f}%)")
 
         # 检查是否极度不平衡
-        max_count = bin_counts.max()
-        min_count = bin_counts.min()
+        max_count = bin_counts.max()  # 最大区间的样本数
+        min_count = bin_counts.min()  # 最小区间的样本数
         imbalance_ratio = max_count / min_count if min_count > 0 else float('inf')
 
         print(f"最大/最小箱样本比: {imbalance_ratio:.2f}")
@@ -288,7 +288,7 @@ class SoilHeavyMetalInversion:
         plt.xticks(rotation=45)
 
         plt.tight_layout()
-        plt.savefig('figures/v2_concentration_distribution_Cr.png', dpi=300, bbox_inches='tight')
+        plt.savefig('figures/v2_concentration_distribution_Cd.png', dpi=300, bbox_inches='tight')
         plt.show()
 
     def preprocess_spectral_data(self):
@@ -404,13 +404,13 @@ class SoilHeavyMetalInversion:
                     square=True, cbar_kws={"shrink": 0.8})
         plt.title('特征相关性热力图')
         plt.tight_layout()
-        plt.savefig('figures/v2_feature_correlation_Cr.png', dpi=300, bbox_inches='tight')
+        plt.savefig('figures/v2_feature_correlation_Cd.png', dpi=300, bbox_inches='tight')
         plt.show()
 
         # 可视化前几个特征的分布
         n_features_to_plot = min(8, len(spectral_data.columns))
         fig, axes = plt.subplots(2, 4, figsize=(16, 8))
-        axes = axes.ravel()
+        axes = axes.ravel()  # 将二维数组展平为一维数组，便于在循环中按顺序访问子图
 
         for i, col in enumerate(spectral_data.columns[:n_features_to_plot]):
             axes[i].hist(spectral_data[col], bins=30, edgecolor='black', alpha=0.7)
@@ -419,7 +419,7 @@ class SoilHeavyMetalInversion:
             axes[i].set_ylabel('频数')
 
         plt.tight_layout()
-        plt.savefig('figures/v2_feature_distributions_Cr.png', dpi=300, bbox_inches='tight')
+        plt.savefig('figures/v2_feature_distributions_Cd.png', dpi=300, bbox_inches='tight')
         plt.show()
 
     def split_data(self):
@@ -488,7 +488,7 @@ class SoilHeavyMetalInversion:
                          verticalalignment='top', bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.5))
 
         plt.tight_layout()
-        plt.savefig('figures/v2_data_split_distribution_Cr.png', dpi=300, bbox_inches='tight')
+        plt.savefig('figures/v2_data_split_distribution_Cd.png', dpi=300, bbox_inches='tight')
         plt.show()
 
     def train_xgboost(self):
@@ -588,7 +588,7 @@ class SoilHeavyMetalInversion:
                      bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.5))
 
         plt.tight_layout()
-        plt.savefig('figures/v2_training_results_Cr.png', dpi=300, bbox_inches='tight')
+        plt.savefig('figures/v2_training_results_Cd.png', dpi=300, bbox_inches='tight')
         plt.show()
 
     def _analyze_feature_importance(self):
@@ -627,11 +627,11 @@ class SoilHeavyMetalInversion:
             plt.text(importance, i, f' {importance:.4f}', va='center')
 
         plt.tight_layout()
-        plt.savefig('figures/v2_feature_importance_Cr.png', dpi=300, bbox_inches='tight')
+        plt.savefig('figures/v2_feature_importance_Cd.png', dpi=300, bbox_inches='tight')
         plt.show()
 
         # 保存特征重要性到文件
-        feature_importance_df.to_csv('results/v2_feature_importance_Cr.csv', index=False)
+        feature_importance_df.to_csv('results/v2_feature_importance_Cd.csv', index=False)
 
     def evaluate_model(self):
         """
@@ -673,7 +673,7 @@ class SoilHeavyMetalInversion:
         }
 
         eval_df = pd.DataFrame([evaluation_results])
-        eval_df.to_csv('results/v2_evaluation_results_Cr.csv', index=False)
+        eval_df.to_csv('results/v2_evaluation_results_Cd.csv', index=False)
 
         return evaluation_results
 
@@ -714,7 +714,7 @@ class SoilHeavyMetalInversion:
                      bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.5))
 
         plt.tight_layout()
-        plt.savefig('figures/v2_test_results_Cr.png', dpi=300, bbox_inches='tight')
+        plt.savefig('figures/v2_test_results_Cd.png', dpi=300, bbox_inches='tight')
         plt.show()
 
         # 保存预测结果
@@ -725,7 +725,7 @@ class SoilHeavyMetalInversion:
             '相对误差(%)': np.abs(residuals / (self.y_test + 1e-10)) * 100
         })
 
-        test_results_df.to_csv('results/v2_test_predictions_Cr.csv', index=False)
+        test_results_df.to_csv('results/v2_test_predictions_Cd.csv', index=False)
 
     def save_model(self):
         """
@@ -740,17 +740,17 @@ class SoilHeavyMetalInversion:
             return
 
         # 保存模型
-        model_path = 'model/v2_XGBoost_Cr.pkl'
+        model_path = 'model/v2_XGBoost_Cd.pkl'
         joblib.dump(self.model, model_path)
         print(f"模型已保存到: {model_path}")
 
         # 保存标准化器
-        scaler_path = 'model/v2_scaler_Cr.pkl'
+        scaler_path = 'model/v2_scaler_Cd.pkl'
         joblib.dump(self.scaler, scaler_path)
         print(f"标准化器已保存到: {scaler_path}")
 
         # 保存特征名称
-        feature_names_path = 'model/v2_feature_names_Cr.pkl'
+        feature_names_path = 'model/v2_feature_names_Cd.pkl'
         joblib.dump(self.feature_names, feature_names_path)
         print(f"特征名称已保存到: {feature_names_path}")
 
@@ -767,7 +767,7 @@ class SoilHeavyMetalInversion:
             }
         }
 
-        config_path = 'model/v2_model_config_Cr.pkl'
+        config_path = 'model/v2_model_config_Cd.pkl'
         joblib.dump(config, config_path)
         print(f"模型配置已保存到: {config_path}")
 
@@ -804,7 +804,7 @@ class SoilHeavyMetalInversion:
                 import traceback
                 traceback.print_exc()
                 break
-        else:
+        else:  # 只有当循环正常完成（没有被 break 中断）时才会执行
             print("\n" + "=" * 60)
             print("反演管道执行完成!")
             print("=" * 60)

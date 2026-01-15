@@ -26,6 +26,22 @@ python src/soil_heavy_metal_inversion_v2.py > output\output.log  # 运行日志�
 ```
 mkdir folder_name -Force
 ```
+`conda`命令
+```
+conda create -n HMs python=3.10  # 虚拟环境创建命令
+
+conda create -n HMs python=3.10 -y  # y参数表示自动确认所有提示
+
+conda create -n HMs python=3.10 pip numpy pandas matplotlib -y  # 创建并安装包
+
+conda activate HMs  # 激活环境
+
+conda deactivate  # 退出环境
+
+conda env list  # 查看已创建的所有conda环境
+
+conda env remove -n HMs  # 删除环境
+```
 ## 代码细节
 `.describe()`方法会生成以下8个统计量：
 
