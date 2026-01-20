@@ -15,7 +15,7 @@
 pip install -r requirement.txt -i https://pypi.tuna.tsinghua.edu.cn/simple --trusted-host pypi.tuna.tsinghua.edu.cn
 ```
 保存运行结果`Terminal`命令
-```
+```python
 python main.py > output_missing_0%_TN.log 2>&1
 
 python src/soil_heavy_metal_inversion_v2.py  # 若文件在src下
@@ -27,7 +27,7 @@ python src/soil_heavy_metal_inversion_v2.py > output\output.log  # 运行日志�
 mkdir folder_name -Force
 ```
 `conda`命令
-```
+```python
 conda create -n HMs python=3.10  # 虚拟环境创建命令
 
 conda create -n HMs python=3.10 -y  # y参数表示自动确认所有提示
@@ -41,6 +41,24 @@ conda deactivate  # 退出环境
 conda env list  # 查看已创建的所有conda环境
 
 conda env remove -n HMs  # 删除环境
+```
+`cmd`运行`C++`命令
+```python
+d: && cd C_code\HMs  # 进入项目目录
+
+dir  # 查看文件夹
+
+g++ --version  # 查看编译器版本
+
+# g++：GNU C++ 编译器，用于编译C++代码
+# -std=c++11：编译器选项，指定使用 C++11 标准
+# main.cpp：主源文件，通常包含 main() 函数
+# HeavyMetalPredictor.cpp：另一个源文件，与 main.cpp 一起编译链接
+# -o：指定输出文件名
+# HM_Predictor.exe：生成的可执行文件名
+g++ -std=c++11 main.cpp HeavyMetalPredictor.cpp -o HM_Predictor.exe  # 编译
+
+HM_Predictor.exe  # 运行程序
 ```
 ## 代码细节
 `.describe()`方法会生成以下8个统计量：
