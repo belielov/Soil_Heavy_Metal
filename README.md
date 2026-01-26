@@ -73,3 +73,58 @@ HM_Predictor.exe  # 运行程序
 | `50%`   | 中位数    | 50%的数据小于或等于此值 |
 | `75%`   | 第三四分位数 | 75%的数据小于或等于此值 |
 | `max`   | 最大值    | 数据中的最大值       |
+## 环境配置记录与故障排除
+
+本项目基于 Python 3.10 开发，用于**土壤重金属 (Soil Heavy Metals)** 数据分析。在搭建 Conda 环境过程中遇到了典型的 Windows 路径与 Conda 初始化冲突问题，特此记录解决方案。
+
+---
+
+### 🛠 开发环境
+* **操作系统**: Windows 11 / PowerShell
+* **包管理工具**: Anaconda / Conda
+* **Python 版本**: 3.10
+* **虚拟环境名称**: `HMs`
+
+---
+
+### 🚨 遇到问题及原因分析
+
+#### 1. CondaVerificationError (包损坏)
+* **现象**: 创建环境时提示 `tk` 包损坏，缺少 `tclsh.exe`。
+* **原因**: 网络异常导致下载的安装包缓存不完整。
+
+#### 2. CondaError: Run 'conda init' (激活失效)
+* **现象**: 运行 `conda activate HMs` 报错，且提示需要先运行 `conda init`。
+* **原因**: PowerShell 权限受限，且系统 `PATH` 变量格式不规范，导致 Conda 脚本无法注入。
+
+#### 3. UnexpectedToken (解析错误)
+* **现象**: 报错 `表达式或语句中包含意外的标记 'C:\WINDOWS\System32\WindowsPowerShell\v1.0'`。
+* **原因**: 系统环境变量中存在“多路径合一”的错误写法（多路径写在同一行并混用分号），导致 PowerShell 无法正常解析。
+
+---
+
+### 💡 最终解决方案
+#### Step 1: 清理损坏缓存
+强制清除下载失败的残留包：
+```powershell
+conda clean --all -y
+```
+#### Step 2: 修复系统环境变量 (关键)
+1. 打开**系统环境变量编辑**窗口。
+2. 检查`Path`变量，确保**每一行只有一个路径**。
+3. **纠错**: 将包含 `WindowsPowerShell\v1.0;%JAVA_HOME%...` 的单行拆分为独立的多行，并去掉末尾多余的分号。
+#### Step 3: 解放脚本执行权限
+以管理员身份运行 PowerShell，执行以下命令允许 Conda 脚本运行：
+```PowerShell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+#### Step 4: 重新初始化并重启
+1. 在终端执行初始化：
+```PowerShell
+conda init
+```
+2. **重启 VS Code 终端**（点击垃圾桶图标杀掉进程并新建）。
+3. 看到命令行前缀出现 `(base)` 后，激活目标环境：
+```PowerShell
+conda activate HMs
+```
